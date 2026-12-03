@@ -1,29 +1,74 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}Login | Netheret{% endblock %}</title>
+    <title>Login | Netheret</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
-<body>
+<body class="login-page">
 
-    <div class="login-container">
+    <header class="login-brand">
+        <div class="brand-square"></div>
+        <h1>Netheret</h1>
+    </header>
 
-        <div class="login-box">
-            <h1>Netheret</h1>
-            <p>Login to your account</p>
+    <main class="login-container">
+        <section class="login-box">
+
+            <h2>Sign in with email</h2>
+            <p>Enter your account details to continue.</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="login-message">
+                        {% for message in messages %}
+                            <p>{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
 
             <form method="POST" action="{{ url_for('login') }}">
-                <input type="text" name="username" placeholder="Username" required>
-                <input type="password" name="password" placeholder="Password" required>
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label for="email">Email address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <div class="forgot-password">
+                    <a href="#">Forgot Password?</a>
+                </div>
+
                 <button type="submit">Login</button>
+
             </form>
 
-        </div>
+        </section>
+    </main>
 
-    </div>
+</body>
+</html>
