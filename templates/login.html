@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,9 +21,8 @@
         <section class="login-box">
 
             <h2>Sign in with email</h2>
-            <p>Enter your account details to continue.</p>
 
-            {% with messages = get_flashed_messages() %}
+            {% with messages = get_flashed_messages(category_filter=["auth"]) %}
                 {% if messages %}
                     <div class="login-message">
                         {% for message in messages %}

@@ -5,30 +5,36 @@
 {% block content %}
 
 <div class="welcome">
-    <h1>Welcome back, John.</h1>
-    <p>Here is your weekly overview</p>
+    <h1>Welcome back.</h1>
+    <p>Here is your support overview.</p>
 </div>
 
 <section class="stats-grid">
 
     <div class="stat-card">
-        <div class="stat-number">4 <span>Projects</span></div>
+        <div class="stat-number">{{ tickets|length }}</div>
+        <small>Example Tickets</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-number">
+            {{ tickets|selectattr("status", "equalto", "New")|list|length }}
+        </div>
+        <small>New Tickets</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-number">
+            {{ tickets|selectattr("status", "equalto", "In Progress")|list|length }}
+        </div>
         <small>In Progress</small>
     </div>
 
     <div class="stat-card">
-        <div class="stat-number">14 <span>Tasks</span></div>
-        <small>Completed</small>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-number">20<span> h</span></div>
-        <small>Focus Hours</small>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-number">12 <span>days</span></div>
-        <small>Active Time</small>
+        <div class="stat-number">
+            {{ tickets|selectattr("status", "equalto", "Resolved")|list|length }}
+        </div>
+        <small>Resolved</small>
     </div>
 
 </section>
@@ -38,46 +44,58 @@
     <div class="dashboard-left">
 
         <div class="panel productivity">
-            <h2>Productivity</h2>
+            <h2>Support Overview</h2>
 
-            <div class="gauge">
+            {% set resolved = tickets|selectattr("status", "equalto", "Resolved")|list|length %}
+            {% set total = tickets|length %}
+            
+            {% if total > 0 %}
+                {% set percentage = ((resolved / total) * 100)|round|int %}
+            {% else %}
+                {% set percentage = 0 %}
+            {% endif %}
+            
+            <div class="gauge" style="--progress: {{ percentage }}%;">
                 <div class="gauge-inner">
-                    <small>Current Task Progress</small>
-                    <strong>72.0%</strong>
+                    <small>Resolved Tickets</small>
+                    <strong>{{ percentage }}%</strong>
                 </div>
             </div>
+            
         </div>
 
         <div class="panel timer">
-            <h2>Timer</h2>
-            <div class="timer-display">12:42 / 45:00</div>
+            <h2>Current Account</h2>
+            <p class="account-summary">
+                {% if current_user.role == "manager" %}
+                    Manager account
+                {% else %}
+                    Tier {{ current_user.engineer_level }} engineer account
+                {% endif %}
+            </p>
         </div>
 
     </div>
 
     <div class="panel progress-panel">
-        <h2>Progress</h2>
+        <h2>Recent Tickets</h2>
 
-        <div class="progress-item">
-            <strong>Task #1</strong>
-            <div class="progress-track">
-                <div class="progress-fill" style="width: 90%"></div>
-            </div>
-        </div>
+        {% for ticket in tickets[:4] %}
 
-        <div class="progress-item">
-            <strong>Task #2</strong>
-            <div class="progress-track">
-                <div class="progress-fill" style="width: 65%"></div>
+            <div class="progress-item">
+                <strong>#NET-{{ ticket.id }} · {{ ticket.issue }}</strong>
+                <p class="dashboard-ticket-status">{{ ticket.status }}</p>
             </div>
-        </div>
 
-        <div class="progress-item">
-            <strong>Task #3</strong>
-            <div class="progress-track">
-                <div class="progress-fill" style="width: 22%"></div>
-            </div>
-        </div>
+        {% else %}
+
+            <p>No tickets are currently available.</p>
+
+        {% endfor %}
+
+        <a class="text-link" href="{{ url_for('ticket_list') }}">
+            View all tickets
+        </a>
 
     </div>
 

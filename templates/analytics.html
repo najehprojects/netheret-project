@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics | Netheret{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Analytics</h1>
+    <p>Support performance and team workload overview.</p>
+</div>
+
+<form class="tier-filter" method="GET" action="{{ url_for('analytics') }}">
+    <label for="tier">View performance by tier</label>
+
+    <select id="tier" name="tier" onchange="this.form.submit()">
+        <option value="All tiers" {% if tier == "All tiers" %}selected{% endif %}>All tiers</option>
+        <option value="Tier 1" {% if tier == "Tier 1" %}selected{% endif %}>Tier 1</option>
+        <option value="Tier 2" {% if tier == "Tier 2" %}selected{% endif %}>Tier 2</option>
+        <option value="Tier 3" {% if tier == "Tier 3" %}selected{% endif %}>Tier 3</option>
+    </select>
+</form>
+
+<section class="analytics-grid">
+
+    <div class="analytics-card">
+        <h2>SLA Compliance</h2>
+        <strong class="analytics-number">{{ data.sla }}</strong>
+        <p class="analytics-description">Tickets resolved within agreed service levels.</p>
+        <small>{{ data.sla_target }}</small>
+    </div>
+
+    <div class="analytics-card">
+        <h2>Mean Time to Fix</h2>
+        <strong class="analytics-number">{{ data.fix }}</strong>
+        <p class="analytics-description">Average time taken to resolve a support issue.</p>
+        <small>{{ data.fix_target }}</small>
+    </div>
+
+    <div class="analytics-card">
+        <h2>Active Tickets</h2>
+        <strong class="analytics-number">{{ data.active }}</strong>
+        <p class="analytics-description">Tickets currently being worked on.</p>
+        <small>Across the selected tier</small>
+    </div>
+
+</section>
+
+<section class="bottleneck-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Real-Time Queue Bottlenecks</h2>
+            <p>Example workload indicators for the prototype.</p>
+        </div>
+
+        <span class="demo-label">Demonstration data</span>
+    </div>
+
+    <div class="bottleneck-list">
+
+        <div class="bottleneck-item">
+            <div>
+                <strong>Awaiting Customer Response</strong>
+                <p>Requests waiting for further information.</p>
+            </div>
+            <span class="bottleneck-count">8 tickets</span>
+        </div>
+
+        <div class="bottleneck-item">
+            <div>
+                <strong>Escalation Queue</strong>
+                <p>Requests requiring specialist assistance.</p>
+            </div>
+            <span class="bottleneck-count">5 tickets</span>
+        </div>
+
+        <div class="bottleneck-item">
+            <div>
+                <strong>Unassigned Requests</strong>
+                <p>New requests waiting for an engineer.</p>
+            </div>
+            <span class="bottleneck-count">3 tickets</span>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

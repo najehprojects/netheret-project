@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Technical Information | Netheret{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Technical Information</h1>
+    <p>Advanced technical references and troubleshooting guidance.</p>
+</div>
+
+<section class="technical-grid">
+
+    <div class="technical-card">
+        <h2>Network Infrastructure</h2>
+        <p>Reference information for diagnosing complex network problems.</p>
+
+        <h3>Useful checks</h3>
+        <ul>
+            <li>Check whether the issue affects one device or multiple devices.</li>
+            <li>Confirm the device has a valid IP address and gateway.</li>
+            <li>Test DNS resolution separately from basic network connectivity.</li>
+            <li>Review firewall rules and recent network configuration changes.</li>
+        </ul>
+
+        <h3>Common commands</h3>
+        <div class="technical-code">
+            <p>ipconfig /all</p>
+            <p>ping 8.8.8.8</p>
+            <p>nslookup example.com</p>
+            <p>tracert example.com</p>
+        </div>
+    </div>
+
+    <div class="technical-card">
+        <h2>Windows System Diagnostics</h2>
+        <p>Tools that can help identify operating system and hardware faults.</p>
+
+        <h3>Useful tools</h3>
+        <ul>
+            <li>Event Viewer: review system and application errors.</li>
+            <li>Task Manager: investigate resource usage and unresponsive processes.</li>
+            <li>Device Manager: check for hardware and driver problems.</li>
+            <li>System Information: review hardware and operating system details.</li>
+        </ul>
+
+        <h3>System commands</h3>
+        <div class="technical-code">
+            <p>sfc /scannow</p>
+            <p>DISM /Online /Cleanup-Image /RestoreHealth</p>
+            <p>chkdsk</p>
+        </div>
+    </div>
+
+    <div class="technical-card">
+        <h2>Server and Storage</h2>
+        <p>Initial checks for server availability and storage-related incidents.</p>
+
+        <h3>Investigation steps</h3>
+        <ul>
+            <li>Check server availability and recent service interruptions.</li>
+            <li>Review available disk space and storage warnings.</li>
+            <li>Check backup completion records and recent failures.</li>
+            <li>Review relevant system logs before making changes.</li>
+        </ul>
+    </div>
+
+    <div class="technical-card">
+        <h2>Account and Security Issues</h2>
+        <p>Guidance for investigating access problems and possible security incidents.</p>
+
+        <h3>Investigation steps</h3>
+        <ul>
+            <li>Confirm the affected account and the resources it needs to access.</li>
+            <li>Check whether the account is locked or disabled.</li>
+            <li>Review sign-in logs and authentication failures.</li>
+            <li>Follow the organisation's security escalation procedure for suspicious activity.</li>
+        </ul>
+    </div>
+
+</section>
+
+<section class="technical-notice">
+    <h2>Important</h2>
+    <p>
+        These references are intended for investigation and support guidance.
+        Always follow the organisation's change-control and security procedures
+        before making changes to production systems. Record actions taken in
+        the relevant support ticket.
+    </p>
+</section>
+
+{% endblock %}

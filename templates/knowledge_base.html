@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Knowledge Base | Netheret{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Knowledge Base</h1>
+    <p>Find diagnostic guidance and common support solutions.</p>
+</div>
+
+<section class="knowledge-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Browse Common Issue Banks</h2>
+            <p>Choose a category to find relevant support topics.</p>
+        </div>
+    </div>
+
+    <div class="knowledge-grid">
+
+        <div class="knowledge-card">
+            <h3>Network &amp; VPN</h3>
+            <ul>
+                <li>VPN Failure</li>
+                <li>DNS</li>
+                <li>Network Error</li>
+                <li>Traffic</li>
+            </ul>
+        </div>
+
+        <div class="knowledge-card">
+            <h3>Hardware</h3>
+            <ul>
+                <li>Storage Backup</li>
+                <li>Performance Issues</li>
+                <li>Update BIOS</li>
+            </ul>
+        </div>
+
+        <div class="knowledge-card">
+            <h3>Printer and Access &amp; Identity</h3>
+            <ul>
+                <li>Account Locked</li>
+                <li>Password Reset</li>
+                <li>MFA Requests</li>
+            </ul>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="diagnostic-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Active Diagnostic Script: Update BIOS</h2>
+            <p>Guidance for Tier 1 engineers assisting clients.</p>
+        </div>
+
+        <span class="demo-label">Tier 1 guidance</span>
+    </div>
+
+    <div class="diagnostic-script">
+
+        <div class="script-intro">
+            <h3>Purpose</h3>
+            <p>
+                A BIOS update can improve hardware compatibility,
+                resolve known issues and provide security fixes.
+                The update must be completed carefully to avoid
+                interrupting the computer's startup firmware.
+            </p>
+        </div>
+
+        <div class="script-step">
+            <span class="step-number">1</span>
+            <div>
+                <h3>Identify the device</h3>
+                <p>
+                    Ask the client for the computer manufacturer
+                    and exact model number. Do not begin the update
+                    until the correct device has been identified.
+                </p>
+            </div>
+        </div>
+
+        <div class="script-step">
+            <span class="step-number">2</span>
+            <div>
+                <h3>Check the current BIOS version</h3>
+                <p>
+                    Ask the client to open System Information in
+                    Windows and locate the BIOS Version/Date entry.
+                    Record the current version in the ticket.
+                </p>
+            </div>
+        </div>
+
+        <div class="script-step">
+            <span class="step-number">3</span>
+            <div>
+                <h3>Check the manufacturer's website</h3>
+                <p>
+                    Direct the client to the official support page
+                    for their device. Check whether a newer BIOS
+                    version is available for their exact model.
+                    Never use firmware intended for another model.
+                </p>
+            </div>
+        </div>
+
+        <div class="script-step">
+            <span class="step-number">4</span>
+            <div>
+                <h3>Prepare the computer</h3>
+                <p>
+                    Ensure important data is backed up, the laptop
+                    is connected to its power supply, and the device
+                    has sufficient battery charge. Check the
+                    manufacturer's update instructions.
+                </p>
+            </div>
+        </div>
+
+        <div class="script-step">
+            <span class="step-number">5</span>
+            <div>
+                <h3>Complete the update</h3>
+                <p>
+                    Follow the manufacturer's instructions to run
+                    the update. Explain that the computer may restart
+                    several times. The client must not turn off,
+                    unplug or interrupt the device during the process.
+                </p>
+            </div>
+        </div>
+
+        <div class="script-step">
+            <span class="step-number">6</span>
+            <div>
+                <h3>Verify the result</h3>
+                <p>
+                    Once Windows has restarted, ask the client to
+                    check the BIOS version again. Confirm that the
+                    computer starts normally and that the original
+                    issue has been addressed.
+                </p>
+            </div>
+        </div>
+
+        <div class="script-warning">
+            <strong>Important safety note</strong>
+            <p>
+                If the device is unstable, the correct firmware
+                cannot be identified, or the update process fails,
+                stop and escalate the ticket to a Tier 2 engineer.
+                Never force a BIOS update.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

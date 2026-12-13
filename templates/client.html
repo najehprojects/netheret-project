@@ -1,12 +1,104 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Client Portal | Netheret</title>
-</head>
-<body>
-    <h1>Client Portal</h1>
-    <p>Welcome to Netheret.</p>
-    <a href="{{ url_for('logout') }}">Logout</a>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Client Portal | Netheret{% endblock %}
+
+{% block content %}
+
+<div class="welcome">
+    <h1>Welcome to Netheret.</h1>
+    <p>Your support dashboard and service updates.</p>
+</div>
+
+<section class="client-intro">
+    <div>
+        <h2>How can we help?</h2>
+        <p>
+            View your support requests and keep track of their progress.
+            Our support team will update your tickets as work progresses.
+        </p>
+    </div>
+
+    <div class="client-account">
+        <span>Signed in as</span>
+        <strong>{{ current_user.email }}</strong>
+    </div>
+</section>
+
+<section class="client-stats">
+
+    <div class="stat-card">
+        <span class="client-stat-number">4</span>
+        <p>Example Support Requests</p>
+    </div>
+
+    <div class="stat-card">
+        <span class="client-stat-number">2</span>
+        <p>Currently In Progress</p>
+    </div>
+
+    <div class="stat-card">
+        <span class="client-stat-number">1</span>
+        <p>Resolved</p>
+    </div>
+
+</section>
+
+<section class="client-tickets">
+
+    <div class="section-heading">
+        <div>
+            <h2>Support Requests</h2>
+            <p>Example tickets in the Netheret system.</p>
+        </div>
+    </div>
+
+    <div class="client-ticket-list">
+
+        <div class="client-ticket-row">
+            <div>
+                <span class="ticket-number">#NET-1251</span>
+                <h3>Unable to access email</h3>
+                <p>Example Company</p>
+            </div>
+            <span class="ticket-status">In Progress</span>
+        </div>
+
+        <div class="client-ticket-row">
+            <div>
+                <span class="ticket-number">#NET-3551</span>
+                <h3>Printer not responding</h3>
+                <p>Northwood Ltd</p>
+            </div>
+            <span class="ticket-status">New</span>
+        </div>
+
+        <div class="client-ticket-row">
+            <div>
+                <span class="ticket-number">#NET-3681</span>
+                <h3>Computer running slow</h3>
+                <p>Westfield Office</p>
+            </div>
+            <span class="ticket-status">Resolved</span>
+        </div>
+
+        <div class="client-ticket-row">
+            <div>
+                <span class="ticket-number">#NET-4921</span>
+                <h3>VPN Disconnect</h3>
+                <p>Apex Corporation</p>
+            </div>
+            <span class="ticket-status">In Progress</span>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="client-help">
+    <h2>Need further assistance?</h2>
+    <p>
+        If you are experiencing another issue, contact your Netheret support representative to raise a new request.
+    </p>
+</section>
+
+{% endblock %}
