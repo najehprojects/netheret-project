@@ -24,20 +24,23 @@
     </div>
 </section>
 
+{% set in_progress = tickets|selectattr("status", "equalto", "In Progress")|list|length %}
+{% set resolved = tickets|selectattr("status", "equalto", "Resolved")|list|length %}
+
 <section class="client-stats">
 
     <div class="stat-card">
-        <span class="client-stat-number">4</span>
+        <span class="client-stat-number">{{ tickets|length }}</span>
         <p>Example Support Requests</p>
     </div>
 
     <div class="stat-card">
-        <span class="client-stat-number">2</span>
+        <span class="client-stat-number">{{ in_progress }}</span>
         <p>Currently In Progress</p>
     </div>
 
     <div class="stat-card">
-        <span class="client-stat-number">1</span>
+        <span class="client-stat-number">{{ resolved }}</span>
         <p>Resolved</p>
     </div>
 
@@ -54,41 +57,22 @@
 
     <div class="client-ticket-list">
 
-        <div class="client-ticket-row">
-            <div>
-                <span class="ticket-number">#NET-1251</span>
-                <h3>Unable to access email</h3>
-                <p>Example Company</p>
-            </div>
-            <span class="ticket-status">In Progress</span>
-        </div>
+        {% for ticket in tickets %}
+            <div class="client-ticket-row">
+                <div>
+                    <span class="ticket-number">#NET-{{ ticket.id }}</span>
+                    <h3>{{ ticket.issue }}</h3>
+                    <p>{{ ticket.customer }}</p>
+                </div>
 
-        <div class="client-ticket-row">
-            <div>
-                <span class="ticket-number">#NET-3551</span>
-                <h3>Printer not responding</h3>
-                <p>Northwood Ltd</p>
+                <span class="ticket-status">{{ ticket.status }}</span>
             </div>
-            <span class="ticket-status">New</span>
-        </div>
-
-        <div class="client-ticket-row">
-            <div>
-                <span class="ticket-number">#NET-3681</span>
-                <h3>Computer running slow</h3>
-                <p>Westfield Office</p>
+        {% else %}
+            <div class="empty-state">
+                <h3>No support requests found</h3>
+                <p>There are no example requests available at the moment.</p>
             </div>
-            <span class="ticket-status">Resolved</span>
-        </div>
-
-        <div class="client-ticket-row">
-            <div>
-                <span class="ticket-number">#NET-4921</span>
-                <h3>VPN Disconnect</h3>
-                <p>Apex Corporation</p>
-            </div>
-            <span class="ticket-status">In Progress</span>
-        </div>
+        {% endfor %}
 
     </div>
 
@@ -97,7 +81,8 @@
 <section class="client-help">
     <h2>Need further assistance?</h2>
     <p>
-        If you are experiencing another issue, contact your Netheret support representative to raise a new request.
+        If you are experiencing another issue, contact your Netheret
+        support representative to raise a new request.
     </p>
 </section>
 

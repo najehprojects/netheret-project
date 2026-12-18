@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+
+{% block title %}Jobs | Netheret{% endblock %}
+
+{% block content %}
+
+<div class="tickets-heading">
+    <h1>{% if current_user.role == "manager" %}Jobs{% else %}My Jobs{% endif %}</h1>
+
+    <p>
+        {% if current_user.role == "manager" %}
+            Create scheduled tickets, assign engineers and monitor work progress.
+        {% else %}
+            View your assigned scheduled tickets and record work completed.
+        {% endif %}
+    </p>
+</div>
+
+{% with messages = get_flashed_messages(category_filter=["schedule"]) %}
+    {% if messages %}
+        <div class="ticket-message">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+{% if current_user.role == "manager" %}
+<section class="job-create-panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>Create a Scheduled Ticket</h2>
+            <p>
+                This creates a normal support ticket with additional scheduling details.
+            </p>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('create_job') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="job-form-grid">
+
+            <div class="job-form-field">
+                <label for="customer">Customer / Organisation</label>
+                <input
+                    type="text"
+                    id="customer"
+                    name="customer"
+                    maxlength="100"
+                    placeholder="Enter customer name"
+                    required
+                >
+            </div>
+
+            <div class="job-form-field">
+                <label for="location">Job Location</label>
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    maxlength="200"
+                    placeholder="Enter site or office location"
+                    required
+                >
+            </div>
+
+            <div class="job-form-field job-form-wide">
+                <label for="description">Problem Description</label>
+                <input
+                    type="text"
+                    id="description"
+                    name="description"
+                    maxlength="255"
+                    placeholder="Describe the work required"
+                    required
+                >
+            </div>
+
+            <div class="job-form-field">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority" required>
+                    <option value="">Select priority</option>
+                    {% for option in ["Low", "Medium", "High", "Critical"] %}
+                        <option value="{{ option }}">{{ option }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="job-form-field">
+                <label for="equipment">Equipment</label>
+                <input
+                    type="text"
+                    id="equipment"
+                    name="equipment"
+                    maxlength="150"
+                    placeholder="Equipment involved"
+                    required
+                >
+            </div>
+
+            <div class="job-form-field">
+                <label for="scheduled_at">Date and Time</label>
+                <input
+                    type="datetime-local"
+                    id="scheduled_at"
+                    name="scheduled_at"
+                    required
+                >
+            </div>
+
+            <div class="job-form-field">
+                <label for="assigned_engineer_id">Assigned Engineer</label>
+                <select id="assigned_engineer_id" name="assigned_engineer_id" required>
+                    <option value="">Select an engineer</option>
+
+                    {% for engineer in engineers %}
+                        <option value="{{ engineer.id }}">
+                            Tier {{ engineer.engineer_level }} - {{ engineer.email }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="job-form-field job-form-wide">
+                <label for="technical_notes">Initial Technical Information</label>
+                <textarea
+                    id="technical_notes"
+                    name="technical_notes"
+                    rows="3"
+                    placeholder="Add relevant technical details, previous actions or instructions..."
+                ></textarea>
+            </div>
+
+        </div>
+
+        <div class="job-form-footer">
+            <button type="submit" class="job-primary-button">
+                Create Scheduled Ticket
+            </button>
+        </div>
+    </form>
+
+</section>
+{% endif %}
+
+<section class="tickets-layout schedule-layout">
+
+    <div class="ticket-queue">
+
+        <form class="queue-toolbar" method="GET" action="{{ url_for('schedules') }}">
+            <input
+                class="queue-search"
+                type="search"
+                name="search"
+                placeholder="Search scheduled tickets..."
+                value="{{ search }}"
+            >
+
+            <button class="search-button" type="submit">Search</button>
+
+            <details class="filter-menu">
+                <summary class="filter-button">Filters</summary>
+
+                <div class="filter-content">
+                    <label for="job-status-filter">Status</label>
+
+                    <select id="job-status-filter" name="status">
+                        <option value="">All statuses</option>
+
+                        {% for option in job_statuses %}
+                            <option value="{{ option }}"
+                                {% if selected_status == option %}selected{% endif %}>
+                                {{ option }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit" class="apply-filter">Apply filters</button>
+                    <a href="{{ url_for('schedules') }}">Clear filters</a>
+                </div>
+            </details>
+        </form>
+
+        <div class="job-results">
+            <p class="results-count">
+                {{ jobs|length }} scheduled ticket(s) found
+            </p>
+
+            {% for job in jobs %}
+                <a
+                    class="job-card {% if selected_job and selected_job.id == job.id %}selected{% endif %}"
+                    href="{{ url_for(
+                        'schedules',
+                        ticket=job.id,
+                        search=search,
+                        status=selected_status
+                    ) }}"
+                >
+                    <div class="ticket-card-top">
+                        <span class="ticket-number">#NET-{{ job.id }}</span>
+                        <span class="priority priority-{{ job.priority|lower }}">
+                            {{ job.priority }}
+                        </span>
+                    </div>
+
+                    <h3>{{ job.issue }}</h3>
+                    <p>Customer: {{ job.customer }}</p>
+
+                    <p>
+                        Assigned:
+                        {% if job.assigned_engineer %}
+                            Tier {{ job.assigned_engineer.engineer_level }}
+                        {% else %}
+                            Unassigned
+                        {% endif %}
+                    </p>
+
+                    <p>Date: {{ job.scheduled_at.strftime("%d/%m/%Y %H:%M") }}</p>
+
+                    <span class="ticket-status">{{ job.status }}</span>
+                </a>
+            {% else %}
+                <div class="empty-state">
+                    <h3>No scheduled tickets found</h3>
+
+                    {% if current_user.role == "manager" %}
+                        <p>Create a scheduled ticket using the form above.</p>
+                    {% else %}
+                        <p>
+                            You do not currently have any scheduled tickets
+                            matching these filters.
+                        </p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <div class="ticket-details job-details">
+
+        {% if selected_job %}
+
+            <div class="ticket-detail-header">
+                <div>
+                    <span class="ticket-number">#NET-{{ selected_job.id }}</span>
+                    <h2>{{ selected_job.issue }}</h2>
+                </div>
+
+                <span class="priority priority-{{ selected_job.priority|lower }}">
+                    {{ selected_job.priority }}
+                </span>
+            </div>
+
+            <div class="ticket-information job-information">
+                <p><strong>Customer:</strong> {{ selected_job.customer }}</p>
+                <p><strong>Location:</strong> {{ selected_job.location or "Not provided" }}</p>
+
+                <p>
+                    <strong>Date and time:</strong>
+                    {{ selected_job.scheduled_at.strftime("%d/%m/%Y at %H:%M") }}
+                </p>
+
+                <p>
+                    <strong>Assigned engineer:</strong>
+                    {% if selected_job.assigned_engineer %}
+                        Tier {{ selected_job.assigned_engineer.engineer_level }}
+                        - {{ selected_job.assigned_engineer.email }}
+                    {% else %}
+                        Unassigned
+                    {% endif %}
+                </p>
+
+                <p><strong>Equipment:</strong> {{ selected_job.equipment or "Not provided" }}</p>
+                <p><strong>Status:</strong> {{ selected_job.status }}</p>
+                <p><strong>Created by:</strong> {{ selected_job.created_by or "Not recorded" }}</p>
+
+                <p>
+                    <strong>Created:</strong>
+                    {{ selected_job.created_at.strftime("%d/%m/%Y %H:%M") if selected_job.created_at else "Not recorded" }}
+                </p>
+            </div>
+
+            <div class="job-technical-notes">
+                <h3>Ticket Information</h3>
+                <p>
+                    Technical details, previous actions and work carried out
+                    are recorded in the activity timeline below.
+                </p>
+            </div>
+
+            <div class="activity-heading">
+                <h3>Ticket Activity Timeline</h3>
+                <span>{{ selected_job.logs|length }} log(s)</span>
+            </div>
+
+            <div class="activity-list">
+                {% for log in selected_job.logs %}
+                    <div class="activity-entry">
+                        <div class="activity-marker"></div>
+
+                        <div class="activity-content">
+                            <p>{{ log.note }}</p>
+                            <small>
+                                {{ log.author }} ·
+                                {{ log.created_at.strftime("%d/%m/%Y %H:%M") }}
+                            </small>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="empty-activity">
+                        <p>No updates have been recorded yet.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if selected_job.status not in ["Completed", "Cancelled", "Closed"] %}
+
+                <div class="ticket-actions job-update-form">
+                    <h3>Update Scheduled Ticket</h3>
+
+                    <form
+                        id="job-update-form"
+                        method="POST"
+                        action="{{ url_for('update_job', job_id=selected_job.id) }}"
+                    >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <label for="job-status">Ticket Status</label>
+
+                        <select id="job-status" name="status">
+                            {% for option in job_statuses %}
+                                <option value="{{ option }}"
+                                    {% if selected_job.status == option %}selected{% endif %}>
+                                    {{ option }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <label for="job-note">Work Carried Out / Technical Update</label>
+
+                        <textarea
+                            id="job-note"
+                            name="note"
+                            rows="4"
+                            placeholder="Record findings, work completed, parts used or further actions required..."
+                        ></textarea>
+                    </form>
+
+                    <div class="job-update-footer">
+                        <p>Add a note to keep a record of the work carried out.</p>
+
+                        <button
+                            type="submit"
+                            form="job-update-form"
+                            class="job-primary-button"
+                        >
+                            Save Ticket Update
+                        </button>
+                    </div>
+                </div>
+
+            {% else %}
+
+                <p class="closed-ticket-message">
+                    This scheduled ticket is {{ selected_job.status|lower }}.
+                    No further updates can be added here.
+                </p>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="empty-state ticket-empty">
+                <h2>Select a scheduled ticket</h2>
+                <p>
+                    Choose an item from the list to view its details,
+                    technical information and activity history.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

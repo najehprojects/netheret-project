@@ -22,9 +22,7 @@
 <section class="tickets-layout">
 
     <div class="ticket-queue">
-
         <form class="queue-toolbar" method="GET" action="{{ url_for('ticket_list') }}">
-
             <input
                 class="queue-search"
                 type="search"
@@ -43,8 +41,14 @@
 
                     <select id="status-filter" name="status">
                         <option value="">All statuses</option>
-                        {% for option in ["New", "Assigned", "In Progress", "Awaiting Customer", "Escalated", "Resolved", "Closed"] %}
-                            <option value="{{ option }}" {% if selected_status == option %}selected{% endif %}>
+
+                        {% for option in [
+                            "New", "Assigned", "Scheduled", "In Progress",
+                            "Awaiting Customer", "Awaiting Parts", "Escalated",
+                            "Resolved", "Completed", "Cancelled", "Closed"
+                        ] %}
+                            <option value="{{ option }}"
+                                {% if selected_status == option %}selected{% endif %}>
                                 {{ option }}
                             </option>
                         {% endfor %}
@@ -54,8 +58,10 @@
 
                     <select id="priority-filter" name="priority">
                         <option value="">All priorities</option>
+
                         {% for option in ["Low", "Medium", "High", "Critical"] %}
-                            <option value="{{ option }}" {% if selected_priority == option %}selected{% endif %}>
+                            <option value="{{ option }}"
+                                {% if selected_priority == option %}selected{% endif %}>
                                 {{ option }}
                             </option>
                         {% endfor %}
@@ -65,18 +71,21 @@
                     <a href="{{ url_for('ticket_list') }}">Clear filters</a>
                 </div>
             </details>
-
         </form>
 
         <div class="ticket-results">
-
             <p class="results-count">{{ tickets|length }} ticket(s) found</p>
 
             {% for ticket in tickets %}
-
                 <a
                     class="ticket-card {% if selected_ticket and selected_ticket.id == ticket.id %}selected{% endif %}"
-                    href="{{ url_for('ticket_list', ticket=ticket.id, search=search, status=selected_status, priority=selected_priority) }}"
+                    href="{{ url_for(
+                        'ticket_list',
+                        ticket=ticket.id,
+                        search=search,
+                        status=selected_status,
+                        priority=selected_priority
+                    ) }}"
                 >
                     <div class="ticket-card-top">
                         <span class="ticket-number">#NET-{{ ticket.id }}</span>
@@ -86,24 +95,26 @@
                     </div>
 
                     <h3>{{ ticket.issue }}</h3>
-
                     <p>Customer: {{ ticket.customer }}</p>
-                    <p>Assigned: Tier {{ ticket.assigned_tier }}</p>
+                    <p>Assigned tier: Tier {{ ticket.assigned_tier }}</p>
+
+                    {% if ticket.assigned_engineer %}
+                        <p>Engineer: {{ ticket.assigned_engineer.email }}</p>
+                    {% endif %}
+
+                    {% if ticket.scheduled_at %}
+                        <p>Scheduled: {{ ticket.scheduled_at.strftime("%d/%m/%Y %H:%M") }}</p>
+                    {% endif %}
 
                     <span class="ticket-status">{{ ticket.status }}</span>
                 </a>
-
             {% else %}
-
                 <div class="empty-state">
                     <h3>No tickets found</h3>
                     <p>Try changing your search or filters.</p>
                 </div>
-
             {% endfor %}
-
         </div>
-
     </div>
 
     <div class="ticket-details">
@@ -125,7 +136,17 @@
                 <p><strong>Customer:</strong> {{ selected_ticket.customer }}</p>
                 <p><strong>Status:</strong> {{ selected_ticket.status }}</p>
                 <p><strong>Assigned tier:</strong> Tier {{ selected_ticket.assigned_tier }}</p>
-                <p><strong>Contact:</strong> Not yet provided</p>
+
+                {% if selected_ticket.assigned_engineer %}
+                    <p><strong>Assigned engineer:</strong> {{ selected_ticket.assigned_engineer.email }}</p>
+                {% endif %}
+
+                {% if selected_ticket.scheduled_at %}
+                    <p><strong>Scheduled:</strong> {{ selected_ticket.scheduled_at.strftime("%d/%m/%Y at %H:%M") }}</p>
+                    <p><strong>Location:</strong> {{ selected_ticket.location or "Not provided" }}</p>
+                    <p><strong>Equipment:</strong> {{ selected_ticket.equipment or "Not provided" }}</p>
+                    <p><strong>Created by:</strong> {{ selected_ticket.created_by or "Not recorded" }}</p>
+                {% endif %}
             </div>
 
             <div class="activity-heading">
@@ -134,9 +155,7 @@
             </div>
 
             <div class="activity-list">
-
                 {% for log in selected_ticket.logs %}
-
                     <div class="activity-entry">
                         <div class="activity-marker"></div>
 
@@ -148,22 +167,36 @@
                             </small>
                         </div>
                     </div>
-
                 {% else %}
-
                     <div class="empty-activity">
                         <p>No diagnostic notes have been added yet.</p>
                     </div>
-
                 {% endfor %}
-
             </div>
 
-            {% if selected_ticket.status != "Closed" %}
+            {% if selected_ticket.scheduled_at %}
+
+                <div class="scheduled-ticket-notice">
+                    <p>
+                        This is a scheduled ticket. Its status and work notes
+                        are managed through the Jobs section.
+                    </p>
+
+                    {% if current_user.role == "manager"
+                        or selected_ticket.assigned_engineer_id == current_user.id %}
+                        <a
+                            class="job-primary-button"
+                            href="{{ url_for('schedules', ticket=selected_ticket.id) }}"
+                        >
+                            Open Scheduled Ticket
+                        </a>
+                    {% endif %}
+                </div>
+
+            {% elif selected_ticket.status != "Closed" %}
 
                 <div class="ticket-actions">
-
-                    <label for="diagnostic-note">Add Diagnostic Note</label>
+                    <h3>Add Diagnostic Note</h3>
 
                     <form
                         id="note-form"
@@ -179,13 +212,11 @@
                             rows="3"
                             required
                         ></textarea>
-
                     </form>
 
                     <div class="ticket-action-buttons">
 
                         <div class="ticket-management-actions">
-
                             <form
                                 method="POST"
                                 action="{{ url_for('ticket_action', ticket_id=selected_ticket.id) }}"
@@ -214,15 +245,10 @@
                                     Close ticket
                                 </button>
                             </form>
-
                         </div>
 
-                        <button type="submit" form="note-form">
-                            Add Note
-                        </button>
-
+                        <button type="submit" form="note-form">Add Note</button>
                     </div>
-
                 </div>
 
             {% else %}

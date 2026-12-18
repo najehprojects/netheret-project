@@ -9,11 +9,22 @@
     <p>Here is your support overview.</p>
 </div>
 
+{% set resolved = tickets|selectattr("status", "equalto", "Resolved")|list|length %}
+{% set completed = tickets|selectattr("status", "equalto", "Completed")|list|length %}
+{% set closed = tickets|selectattr("status", "equalto", "Closed")|list|length %}
+{% set active = tickets|length - resolved - completed - closed %}
+
+{% if tickets|length > 0 %}
+    {% set percentage = (((resolved + completed + closed) / tickets|length) * 100)|round|int %}
+{% else %}
+    {% set percentage = 0 %}
+{% endif %}
+
 <section class="stats-grid">
 
     <div class="stat-card">
         <div class="stat-number">{{ tickets|length }}</div>
-        <small>Example Tickets</small>
+        <small>Total Tickets</small>
     </div>
 
     <div class="stat-card">
@@ -24,17 +35,13 @@
     </div>
 
     <div class="stat-card">
-        <div class="stat-number">
-            {{ tickets|selectattr("status", "equalto", "In Progress")|list|length }}
-        </div>
-        <small>In Progress</small>
+        <div class="stat-number">{{ active }}</div>
+        <small>Active Tickets</small>
     </div>
 
     <div class="stat-card">
-        <div class="stat-number">
-            {{ tickets|selectattr("status", "equalto", "Resolved")|list|length }}
-        </div>
-        <small>Resolved</small>
+        <div class="stat-number">{{ resolved + completed + closed }}</div>
+        <small>Finished Tickets</small>
     </div>
 
 </section>
@@ -46,26 +53,17 @@
         <div class="panel productivity">
             <h2>Support Overview</h2>
 
-            {% set resolved = tickets|selectattr("status", "equalto", "Resolved")|list|length %}
-            {% set total = tickets|length %}
-            
-            {% if total > 0 %}
-                {% set percentage = ((resolved / total) * 100)|round|int %}
-            {% else %}
-                {% set percentage = 0 %}
-            {% endif %}
-            
             <div class="gauge" style="--progress: {{ percentage }}%;">
                 <div class="gauge-inner">
-                    <small>Resolved Tickets</small>
+                    <small>Finished Tickets</small>
                     <strong>{{ percentage }}%</strong>
                 </div>
             </div>
-            
         </div>
 
         <div class="panel timer">
             <h2>Current Account</h2>
+
             <p class="account-summary">
                 {% if current_user.role == "manager" %}
                     Manager account
@@ -80,23 +78,18 @@
     <div class="panel progress-panel">
         <h2>Recent Tickets</h2>
 
-        {% for ticket in tickets[:4] %}
-
+        {% for ticket in tickets[:5] %}
             <div class="progress-item">
                 <strong>#NET-{{ ticket.id }} · {{ ticket.issue }}</strong>
                 <p class="dashboard-ticket-status">{{ ticket.status }}</p>
             </div>
-
         {% else %}
-
             <p>No tickets are currently available.</p>
-
         {% endfor %}
 
         <a class="text-link" href="{{ url_for('ticket_list') }}">
             View all tickets
         </a>
-
     </div>
 
 </section>

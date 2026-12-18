@@ -6,7 +6,8 @@ It tracks task progress and allows for management of staff workflow by managers 
 
 ## How to Run
 
-LOL YOU GOT IT I BELIEVE YOU CAN FIGURE IT OUT IT'S FLASK AND STUFF
+Install the requirements from requirements.txt
+Run locally via Flask
 
 ## Demo Logins
 

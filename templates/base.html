@@ -3,30 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>{% block title %}Netheret{% endblock %}</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
 
     {% if current_user.is_authenticated %}
-
     <aside class="sidebar">
-
         <div class="brand">
             <span class="brand-square"></span>
             <h2>Netheret</h2>
         </div>
 
         {% if current_user.role == "manager" %}
-
             <div class="nav-section">
                 <p>Main</p>
                 <a href="{{ url_for('dashboard') }}">Overview</a>
                 <a href="{{ url_for('ticket_list') }}">Tickets</a>
+                <a href="{{ url_for('schedules') }}">Jobs</a>
             </div>
 
             <div class="nav-section">
@@ -41,21 +35,20 @@
             </div>
 
         {% elif current_user.role == "engineer" %}
-
             <div class="nav-section">
                 <p>Main</p>
                 <a href="{{ url_for('dashboard') }}">Overview</a>
                 <a href="{{ url_for('ticket_list') }}">Tickets</a>
             </div>
 
-            {% if current_user.engineer_level == 1 %}
+            {% if current_user.engineer_level in [2, 3] %}
                 <div class="nav-section">
-                    <p>Tools</p>
-                    <a href="{{ url_for('knowledge_base') }}">Knowledge Base</a>
+                    <p>Work Management</p>
+                    <a href="{{ url_for('schedules') }}">My Jobs</a>
                 </div>
             {% endif %}
 
-            {% if current_user.engineer_level == 2 %}
+            {% if current_user.engineer_level in [1, 2] %}
                 <div class="nav-section">
                     <p>Tools</p>
                     <a href="{{ url_for('knowledge_base') }}">Knowledge Base</a>
@@ -70,54 +63,36 @@
             {% endif %}
 
         {% elif current_user.role == "client" %}
-
             <div class="nav-section">
                 <p>Main</p>
                 <a href="{{ url_for('client_portal') }}">My Dashboard</a>
             </div>
-
         {% endif %}
 
         <a class="logout" href="{{ url_for('logout') }}">Logout</a>
-
     </aside>
-
     {% endif %}
 
     <div class="page-area">
-
         {% if current_user.is_authenticated %}
-
         <header class="topbar">
-
-            <div class="search-box">
-                <input
-                    type="search"
-                    placeholder="Search or Type Command..."
-                    aria-label="Search"
-                >
-            </div>
+            <p class="topbar-title">Support Workspace</p>
 
             <div class="topbar-actions">
                 {% if current_user.role == "manager" %}
                     <span class="account-role">Manager</span>
                 {% elif current_user.role == "engineer" %}
-                    <span class="account-role">
-                        Tier {{ current_user.engineer_level }} Engineer
-                    </span>
+                    <span class="account-role">Tier {{ current_user.engineer_level }} Engineer</span>
                 {% else %}
                     <span class="account-role">Customer</span>
                 {% endif %}
             </div>
-
         </header>
-
         {% endif %}
 
         <main class="main-content">
             {% block content %}{% endblock %}
         </main>
-
     </div>
 
 </body>
